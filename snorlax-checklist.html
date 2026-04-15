@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Snorlax TCG Checklist 😴</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#09090b;color:#f4f4f5;font-family:'Trebuchet MS','Lucida Sans Unicode',sans-serif;min-height:100vh}
+  a{color:inherit;text-decoration:none}
+
+  /* HEADER */
+  #header{background:linear-gradient(180deg,#18181b,#09090b);border-bottom:1px solid #27272a;padding:22px 20px 16px}
+  #header-inner{max-width:740px;margin:0 auto}
+  #title-row{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  #emoji{font-size:34px}
+  h1{font-size:clamp(16px,4vw,23px);font-weight:800;letter-spacing:.5px;color:#fafafa}
+  #subtitle{font-size:11px;color:#71717a;letter-spacing:.08em;margin-top:2px}
+  #prog-bar-wrap{background:#27272a;border-radius:99px;height:7px;margin-bottom:5px;overflow:hidden}
+  #prog-bar{height:100%;border-radius:99px;background:linear-gradient(90deg,#7c3aed,#c084fc);transition:width .4s;width:0%}
+  #prog-text{display:flex;justify-content:space-between;font-size:12px;color:#71717a}
+  #prog-pct{color:#c084fc;font-weight:700}
+
+  /* CONTROLS */
+  #controls{max-width:740px;margin:0 auto;padding:12px 16px 0}
+  #search{width:100%;background:#18181b;border:1px solid #3f3f46;border-radius:8px;color:#f4f4f5;padding:9px 12px;font-size:13px;outline:none;margin-bottom:9px;font-family:inherit}
+  #filter-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .filt-btn{padding:4px 12px;border-radius:99px;font-size:12px;cursor:pointer;border:1px solid #3f3f46;background:transparent;color:#a1a1aa;font-family:inherit;transition:all .15s}
+  .filt-btn.active{background:#7c3aed;border-color:#7c3aed;color:#fff}
+  #reset-btn{margin-left:auto;padding:4px 12px;border-radius:99px;font-size:12px;cursor:pointer;border:1px solid #dc2626;background:transparent;color:#f87171;font-family:inherit}
+
+  /* LIST */
+  #list{max-width:740px;margin:0 auto;padding:10px 16px 48px}
+
+  /* ERA BLOCK */
+  .era-block{margin-bottom:14px;border-radius:12px;overflow:hidden}
+  .era-hdr{width:100%;display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border:none;cursor:pointer;font-family:inherit;text-align:left}
+  .era-title{font-size:13px;font-weight:700;color:#f4f4f5}
+  .era-years{font-size:11px;color:#52525b}
+  .era-count{font-size:11px;padding:1px 8px;border-radius:99px}
+  .era-arrow{font-size:13px;opacity:.7;display:inline-block;transition:transform .2s}
+  .era-arrow.closed{transform:rotate(-90deg)}
+
+  /* SET BLOCK */
+  .set-block{border-top:1px solid #27272a}
+  .set-hdr{width:100%;display:flex;align-items:center;justify-content:space-between;padding:7px 14px 7px 20px;background:#111113;border:none;cursor:pointer;font-family:inherit}
+  .set-dot{width:5px;height:5px;border-radius:99px;flex-shrink:0}
+  .set-name{font-size:13px;font-weight:600;color:#d4d4d8;text-align:left}
+  .set-count{font-size:11px;color:#52525b}
+  .set-arrow{font-size:11px;color:#52525b;transition:transform .2s}
+  .set-arrow.closed{transform:rotate(-90deg)}
+
+  /* CARD ROW */
+  .card-row{border-top:1px solid #1a1a1d}
+  .card-row:first-child{border-top:1px solid #1f1f22}
+  .card-hdr{display:flex;align-items:flex-start;gap:10px;padding:8px 14px 8px 28px;transition:background .12s}
+  .card-checkbox{width:17px;height:17px;border-radius:4px;flex-shrink:0;margin-top:2px;border:2px solid #3f3f46;background:transparent;display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff;cursor:pointer;transition:all .15s;user-select:none}
+  .card-name{font-size:13px;font-weight:600;color:#f4f4f5}
+  .card-name.done{color:#52525b;text-decoration:line-through}
+  .card-num{font-size:11px;color:#52525b;font-family:monospace}
+  .card-vtag{font-size:10px;padding:1px 6px;border-radius:99px;background:#27272a;color:#71717a}
+  .card-note{font-size:11px;color:#52525b;font-style:italic;margin-top:1px}
+  .rarity-badge{font-size:11px;padding:1px 7px;border-radius:99px;margin-top:3px;display:inline-block}
+
+  /* VARIANT ROWS */
+  .variant-row{display:flex;align-items:center;gap:9px;padding:5px 14px 5px 50px;border-top:1px solid #18181b;background:#0c0c0f;cursor:pointer;transition:background .12s}
+  .variant-row.done{background:#14141f}
+  .variant-cb{width:14px;height:14px;border-radius:3px;flex-shrink:0;border:2px solid #3f3f46;background:transparent;display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;transition:all .15s}
+  .variant-label{font-size:12px;color:#a1a1aa;transition:color .12s}
+  .variant-label.done{color:#52525b;text-decoration:line-through}
+
+  #footer{text-align:center;font-size:11px;color:#3f3f46;margin-top:20px;line-height:1.8}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<div id="header">
+  <div id="header-inner">
+    <div id="title-row">
+      <span id="emoji">😴</span>
+      <div>
+        <h1>SNORLAX TCG CHECKLIST <span style="color:#52525b;font-weight:400;font-size:.6em">#0143</span></h1>
+        <div id="subtitle">ENGLISH EDITIONS · 57 CARDS · <span id="total-variants">0</span> VARIANTS TO COLLECT</div>
+      </div>
+    </div>
+    <div id="prog-bar-wrap"><div id="prog-bar"></div></div>
+    <div id="prog-text">
+      <span>Collected <strong id="collected">0</strong> / <span id="total-disp">0</span> variants</span>
+      <span id="prog-pct">0%</span>
+    </div>
+  </div>
+</div>
+
+<div id="controls">
+  <input id="search" placeholder="🔍  Search by name, set or era…" oninput="render()" />
+  <div id="filter-row">
+    <button class="filt-btn active" onclick="setFilter('All',this)">All</button>
+    <button class="filt-btn" onclick="setFilter('Holo',this)">Holo</button>
+    <button class="filt-btn" onclick="setFilter('Ultra',this)">Ultra</button>
+    <button class="filt-btn" onclick="setFilter('Rainbow',this)">Rainbow</button>
+    <button class="filt-btn" onclick="setFilter('Promo',this)">Promo</button>
+    <button class="filt-btn" onclick="setFilter('Common',this)">Common</button>
+    <button id="reset-btn" onclick="resetAll()">↺ Reset</button>
+  </div>
+</div>
+
+<div id="list"></div>
+
+<script>
+// ── DATA ────────────────────────────────────────────────────
+const V={
+  REG:      {label:"Regular",                 icon:"·",  type:"common"},
+  HOLO:     {label:"Holo",                    icon:"✨", type:"holo"},
+  RH:       {label:"Reverse Holo",            icon:"🔄", type:"rh"},
+  RHEX:     {label:"Reverse Holo ex",         icon:"🔄", type:"rh"},
+  HOLO_EX:  {label:"Holo ex",                 icon:"✨", type:"holo"},
+  HOLO_GX:  {label:"Holo GX",                 icon:"✨", type:"holo"},
+  HOLO_V:   {label:"Holo V",                  icon:"✨", type:"holo"},
+  HOLO_VM:  {label:"Holo VMAX",               icon:"✨", type:"holo"},
+  FA:       {label:"Full Art",                icon:"💎", type:"ultra"},
+  RAIN:     {label:"Rainbow Rare",            icon:"🌈", type:"rainbow"},
+  GOLD:     {label:"Gold Secret Rare",        icon:"⭐", type:"ultra"},
+  PROMO:    {label:"Promo",                   icon:"🎟️", type:"promo"},
+  LVX:      {label:"Ultra Rare (LV.X)",       icon:"💎", type:"ultra"},
+  TG:       {label:"Trainer Gallery Holo",    icon:"✨", type:"holo"},
+  EXDRA:    {label:"Double Rare (ex)",        icon:"✨", type:"holo"},
+  SHINY:    {label:"Shiny Rare",              icon:"✨", type:"holo"},
+  POKEBALL: {label:"Poké Ball Reverse Holo",  icon:"🔄", type:"rh"},
+  MASTERBALL:{label:"Master Ball Reverse Holo",icon:"🔮",type:"ultra"},
+  ENERGYRH: {label:"Energy Reverse Holo",     icon:"🔄", type:"rh"},
+};
+
+const CARDS=[
+  // WIZARDS ERA
+  {id:1, era:"Wizards Era", set:"Jungle", name:"Snorlax", number:"11/64", variants:[V.HOLO]},
+  {id:2, era:"Wizards Era", set:"Jungle", name:"Snorlax", number:"27/64", variants:[V.REG], note:"Non-holo print"},
+  {id:3, era:"Wizards Era", set:"Base Set 2", name:"Snorlax", number:"30/130", variants:[V.HOLO], note:"Reprint of Jungle"},
+  {id:4, era:"Wizards Era", set:"Legendary Collection", name:"Snorlax", number:"64/110", variants:[V.HOLO,V.RH]},
+  {id:5, era:"Wizards Era", set:"Gym Heroes", name:"Rocket's Snorlax", number:"33/132", variants:[V.REG]},
+  {id:6, era:"Wizards Era", set:"Wizards Black Star Promos", name:"Snorlax", number:"#49", variants:[V.PROMO], note:"Mail-away promo"},
+  {id:7, era:"Wizards Era", set:"Skyridge", name:"Snorlax", number:"100/144", variants:[V.REG,V.RH], note:"Last WotC set"},
+  // EX ERA
+  {id:8,  era:"EX Era", set:"EX FireRed & LeafGreen", name:"Snorlax", number:"15/112", variants:[V.HOLO,V.RH]},
+  {id:9,  era:"EX Era", set:"EX Team Rocket Returns", name:"Rocket's Snorlax ex", number:"104/109", variants:[V.HOLO_EX,V.RHEX], note:"Darkness type · Staff Prerelease variant exists"},
+  {id:10, era:"EX Era", set:"EX Dragon Frontiers", name:"Snorlax δ (Delta Species)", number:"10/101", variants:[V.HOLO,V.RH], note:"Grass type — Delta Species"},
+  // DIAMOND & PEARL ERA
+  {id:11, era:"Diamond & Pearl Era", set:"Diamond & Pearl", name:"Snorlax", number:"37/130", variants:[V.REG,V.RH]},
+  {id:12, era:"Diamond & Pearl Era", set:"Rising Rivals", name:"Snorlax", number:"33/111", variants:[V.REG,V.RH]},
+  {id:13, era:"Diamond & Pearl Era", set:"Rising Rivals", name:"Snorlax", number:"81/111", variants:[V.REG,V.RH], note:"Different artwork from 33/111"},
+  {id:14, era:"Diamond & Pearl Era", set:"Rising Rivals", name:"Snorlax LV.X", number:"111/111", variants:[V.LVX], note:"Secret rare position"},
+  // HEARTGOLD & SOULSILVER ERA
+  {id:15, era:"HeartGold & SoulSilver Era", set:"Call of Legends", name:"Snorlax", number:"33/95", variants:[V.REG,V.RH]},
+  // BLACK & WHITE ERA
+  {id:16, era:"Black & White Era", set:"Boundaries Crossed", name:"Snorlax", number:"109/149", variants:[V.REG,V.RH]},
+  {id:17, era:"Black & White Era", set:"Plasma Storm", name:"Snorlax", number:"101/135", variants:[V.REG,V.RH]},
+  // XY ERA
+  {id:18, era:"XY Era", set:"Kalos Starter Set", name:"Snorlax", number:"26/39", variants:[V.REG], note:"Deck exclusive — no RH"},
+  {id:19, era:"XY Era", set:"Flashfire", name:"Snorlax", number:"80/106", variants:[V.REG,V.RH]},
+  {id:20, era:"XY Era", set:"Generations", name:"Snorlax", number:"58/83", variants:[V.REG,V.RH], note:"Reprint of Flashfire"},
+  {id:21, era:"XY Era", set:"BREAKthrough", name:"Snorlax", number:"118/162", variants:[V.REG,V.RH]},
+  {id:22, era:"XY Era", set:"Fates Collide", name:"Snorlax", number:"77/124", variants:[V.REG,V.RH]},
+  {id:23, era:"XY Era", set:"XY Black Star Promos", name:"Snorlax", number:"XY179", variants:[V.PROMO]},
+  // SUN & MOON ERA
+  {id:24, era:"Sun & Moon Era", set:"SM Black Star Promos", name:"Snorlax-GX", number:"SM05", variants:[V.PROMO], note:"Oversized version also released"},
+  {id:25, era:"Sun & Moon Era", set:"Team Up", name:"Eevee & Snorlax-GX", number:"120/181", variants:[V.HOLO_GX,V.RH], note:"Tag Team card"},
+  {id:26, era:"Sun & Moon Era", set:"Team Up", name:"Eevee & Snorlax-GX (Full Art)", number:"171/181", variants:[V.FA], note:"Tag Team Full Art"},
+  {id:27, era:"Sun & Moon Era", set:"Team Up", name:"Eevee & Snorlax-GX (Rainbow)", number:"191/181", variants:[V.RAIN]},
+  {id:28, era:"Sun & Moon Era", set:"SM Black Star Promos", name:"Eevee & Snorlax-GX", number:"SM169", variants:[V.PROMO], note:"Tag Team promo"},
+  {id:29, era:"Sun & Moon Era", set:"Unbroken Bonds", name:"Snorlax", number:"158/214", variants:[V.REG,V.RH]},
+  {id:30, era:"Sun & Moon Era", set:"Hidden Fates", name:"Snorlax", number:"50/68", variants:[V.REG,V.RH]},
+  // SWORD & SHIELD ERA
+  {id:31, era:"Sword & Shield Era", set:"Sword & Shield", name:"Snorlax", number:"140/202", variants:[V.REG,V.RH]},
+  {id:32, era:"Sword & Shield Era", set:"Sword & Shield", name:"Snorlax V", number:"141/202", variants:[V.HOLO_V]},
+  {id:33, era:"Sword & Shield Era", set:"Sword & Shield", name:"Snorlax VMAX", number:"142/202", variants:[V.HOLO_VM]},
+  {id:34, era:"Sword & Shield Era", set:"Sword & Shield", name:"Snorlax V (Full Art)", number:"197/202", variants:[V.FA]},
+  {id:35, era:"Sword & Shield Era", set:"Sword & Shield", name:"Snorlax VMAX (Rainbow)", number:"206/202", variants:[V.RAIN]},
+  {id:36, era:"Sword & Shield Era", set:"SWSH Black Star Promos", name:"Snorlax", number:"SWSH032", variants:[V.PROMO], note:"McDonald's Happy Meal promo"},
+  {id:37, era:"Sword & Shield Era", set:"Rebel Clash", name:"Snorlax", number:"141/192", variants:[V.REG,V.RH]},
+  {id:38, era:"Sword & Shield Era", set:"Vivid Voltage", name:"Snorlax", number:"131/185", variants:[V.HOLO,V.RH]},
+  {id:39, era:"Sword & Shield Era", set:"SWSH Black Star Promos", name:"Snorlax", number:"SWSH068", variants:[V.PROMO]},
+  {id:40, era:"Sword & Shield Era", set:"Chilling Reign", name:"Snorlax (Gold Secret Rare)", number:"224/198", variants:[V.GOLD], note:"Only gold Secret Rare in Chilling Reign"},
+  {id:41, era:"Sword & Shield Era", set:"SWSH Black Star Promos", name:"Snorlax", number:"SWSH119", variants:[V.PROMO]},
+  {id:42, era:"Sword & Shield Era", set:"Fusion Strike", name:"Snorlax", number:"206/264", variants:[V.REG,V.RH]},
+  {id:43, era:"Sword & Shield Era", set:"TCG Classic – Venusaur Deck", name:"Snorlax", number:"016/034", variants:[V.REG], note:"Retro art style deck reprint"},
+  {id:44, era:"Sword & Shield Era", set:"Pokémon GO", name:"Snorlax", number:"055/078", variants:[V.HOLO,V.RH]},
+  {id:45, era:"Sword & Shield Era", set:"Lost Origin", name:"Snorlax", number:"143/196", variants:[V.REG,V.RH]},
+  {id:46, era:"Sword & Shield Era", set:"Lost Origin", name:"Snorlax (Trainer Gallery)", number:"TG10/TG30", variants:[V.TG], note:"Special Trainer Gallery insert"},
+  {id:47, era:"Sword & Shield Era", set:"Crown Zenith", name:"Snorlax", number:"109/159", variants:[V.REG,V.RH]},
+  // SCARLET & VIOLET ERA
+  {id:48, era:"Scarlet & Violet Era", set:"151", name:"Snorlax", number:"143/165", variants:[V.REG,V.POKEBALL,V.MASTERBALL]},
+  {id:49, era:"Scarlet & Violet Era", set:"SVP Black Star Promos", name:"Snorlax", number:"#051", variants:[V.PROMO]},
+  {id:50, era:"Scarlet & Violet Era", set:"Paldean Fates", name:"Snorlax (Shiny)", number:"202/091", variants:[V.SHINY], note:"Teal shiny coloring"},
+  {id:51, era:"Scarlet & Violet Era", set:"SVP Black Star Promos", name:"Snorlax", number:"#122", variants:[V.PROMO]},
+  {id:52, era:"Scarlet & Violet Era", set:"Twilight Masquerade", name:"Snorlax", number:"136/167", variants:[V.REG,V.RH]},
+  {id:53, era:"Scarlet & Violet Era", set:"Surging Sparks", name:"Snorlax", number:"144/191", variants:[V.REG,V.RH]},
+  {id:54, era:"Scarlet & Violet Era", set:"Prismatic Evolutions", name:"Snorlax ex", number:"076/131", variants:[V.EXDRA]},
+  {id:55, era:"Scarlet & Violet Era", set:"Journey Together", name:"Hop's Snorlax", number:"117/159", variants:[V.REG,V.RH]},
+  {id:56, era:"Scarlet & Violet Era", set:"SVP Black Star Promos", name:"Hop's Snorlax", number:"#184", variants:[V.PROMO]},
+  // MEGA EVOLUTION SERIES
+  {id:57, era:"Mega Evolution Series", set:"Perfect Order", name:"Snorlax", number:"063/088", variants:[V.REG,V.ENERGYRH,V.POKEBALL], note:"Released Mar 27 2026"},
+];
+
+const ERA_ORDER=["Wizards Era","EX Era","Diamond & Pearl Era","HeartGold & SoulSilver Era","Black & White Era","XY Era","Sun & Moon Era","Sword & Shield Era","Scarlet & Violet Era","Mega Evolution Series"];
+const ERA_META={
+  "Wizards Era":               {years:"1999–2003",color:"#ef4444"},
+  "EX Era":                    {years:"2003–2007",color:"#f97316"},
+  "Diamond & Pearl Era":       {years:"2007–2010",color:"#6366f1"},
+  "HeartGold & SoulSilver Era":{years:"2010–2011",color:"#eab308"},
+  "Black & White Era":         {years:"2011–2013",color:"#a1a1aa"},
+  "XY Era":                    {years:"2013–2016",color:"#38bdf8"},
+  "Sun & Moon Era":            {years:"2017–2019",color:"#fb923c"},
+  "Sword & Shield Era":        {years:"2020–2023",color:"#4ade80"},
+  "Scarlet & Violet Era":      {years:"2023–2025",color:"#c084fc"},
+  "Mega Evolution Series":     {years:"2025–2026",color:"#f472b6"},
+};
+
+// All variant keys
+const ALL_KEYS=CARDS.flatMap(c=>c.variants.map((_,i)=>`${c.id}-${i}`));
+const TOTAL=ALL_KEYS.length;
+
+// ── STATE ───────────────────────────────────────────────────
+let checked=JSON.parse(localStorage.getItem('snorlax_checked')||'{}');
+let openEras=JSON.parse(localStorage.getItem('snorlax_eras')||JSON.stringify(Object.fromEntries(ERA_ORDER.map(e=>[e,true]))));
+let openSets=JSON.parse(localStorage.getItem('snorlax_sets')||'{}');
+let currentFilter='All';
+
+function save(){
+  localStorage.setItem('snorlax_checked',JSON.stringify(checked));
+  localStorage.setItem('snorlax_eras',JSON.stringify(openEras));
+  localStorage.setItem('snorlax_sets',JSON.stringify(openSets));
+}
+
+// ── FILTER ──────────────────────────────────────────────────
+function cardMatchesFilter(card){
+  if(currentFilter==='All') return true;
+  const f=currentFilter.toLowerCase();
+  return card.variants.some(v=>{
+    if(f==='holo')    return ['holo','rh'].includes(v.type);
+    if(f==='ultra')   return v.type==='ultra';
+    if(f==='rainbow') return v.type==='rainbow';
+    if(f==='promo')   return v.type==='promo';
+    if(f==='common')  return v.type==='common';
+    return false;
+  });
+}
+
+function getFiltered(){
+  const q=document.getElementById('search').value.toLowerCase();
+  return CARDS.filter(c=>{
+    const matchQ=!q||[c.name,c.set,c.era].some(s=>s.toLowerCase().includes(q));
+    return matchQ && cardMatchesFilter(c);
+  });
+}
+
+function setFilter(f,btn){
+  currentFilter=f;
+  document.querySelectorAll('.filt-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+// ── TOGGLE ACTIONS ──────────────────────────────────────────
+function toggleVariant(key){
+  checked[key]=!checked[key];
+  save(); updateProgress(); rerenderVariantKey(key);
+}
+
+function toggleCard(cardId){
+  const card=CARDS.find(c=>c.id===cardId);
+  const keys=card.variants.map((_,i)=>`${cardId}-${i}`);
+  const allDone=keys.every(k=>checked[k]);
+  keys.forEach(k=>{checked[k]=!allDone;});
+  save(); updateProgress(); rerenderCard(cardId);
+}
+
+function toggleEra(era){
+  openEras[era]=!openEras[era];
+  save();
+  const body=document.getElementById('era-body-'+CSS.escape(era));
+  const arrow=document.getElementById('era-arrow-'+CSS.escape(era));
+  if(body) body.classList.toggle('hidden',!openEras[era]);
+  if(arrow) arrow.classList.toggle('closed',!openEras[era]);
+}
+
+function toggleSet(key){
+  openSets[key]=!(openSets[key]!==false);
+  save();
+  const body=document.getElementById('set-body-'+CSS.escape(key));
+  const arrow=document.getElementById('set-arrow-'+CSS.escape(key));
+  if(body) body.classList.toggle('hidden',openSets[key]===false);
+  if(arrow) arrow.classList.toggle('closed',openSets[key]===false);
+}
+
+function resetAll(){
+  if(!confirm('Reset all progress?')) return;
+  checked={};
+  save(); render();
+}
+
+// ── PROGRESS ────────────────────────────────────────────────
+function updateProgress(){
+  const done=ALL_KEYS.filter(k=>checked[k]).length;
+  const pct=Math.round((done/TOTAL)*100);
+  document.getElementById('collected').textContent=done;
+  document.getElementById('prog-bar').style.width=pct+'%';
+  document.getElementById('prog-pct').textContent=pct+'%';
+}
+
+// ── TARGETED RE-RENDER (faster than full render) ─────────────
+function rerenderVariantKey(key){
+  const el=document.getElementById('vrow-'+key);
+  if(!el) return;
+  const [cid,vi]=key.split('-');
+  const card=CARDS.find(c=>c.id===parseInt(cid));
+  if(!card) return;
+  const vDone=!!checked[key];
+  const color=ERA_META[card.era].color;
+  el.className='variant-row'+(vDone?' done':'');
+  const cb=el.querySelector('.variant-cb');
+  cb.style.borderColor=vDone?color:'#3f3f46';
+  cb.style.background=vDone?color:'transparent';
+  cb.textContent=vDone?'✓':'';
+  el.querySelector('.variant-label').className='variant-label'+(vDone?' done':'');
+  // also update card header
+  rerenderCardHeader(card.id);
+}
+
+function rerenderCard(cardId){
+  const card=CARDS.find(c=>c.id===cardId);
+  if(!card) return;
+  rerenderCardHeader(cardId);
+  card.variants.forEach((_,vi)=>{
+    const key=`${cardId}-${vi}`;
+    const el=document.getElementById('vrow-'+key);
+    if(!el) return;
+    const vDone=!!checked[key];
+    const color=ERA_META[card.era].color;
+    el.className='variant-row'+(vDone?' done':'');
+    const cb=el.querySelector('.variant-cb');
+    cb.style.borderColor=vDone?color:'#3f3f46';
+    cb.style.background=vDone?color:'transparent';
+    cb.textContent=vDone?'✓':'';
+    el.querySelector('.variant-label').className='variant-label'+(vDone?' done':'');
+  });
+}
+
+function rerenderCardHeader(cardId){
+  const card=CARDS.find(c=>c.id===cardId);
+  if(!card) return;
+  const keys=card.variants.map((_,i)=>`${cardId}-${i}`);
+  const done=keys.filter(k=>checked[k]).length;
+  const allDone=done===keys.length;
+  const color=ERA_META[card.era].color;
+  const hdr=document.getElementById('card-hdr-'+cardId);
+  if(!hdr) return;
+  hdr.style.background=allDone?'#14141f':done>0?'#0f0f18':'transparent';
+  const cb=hdr.querySelector('.card-checkbox');
+  cb.style.borderColor=allDone?color:done>0?color+'99':'#3f3f46';
+  cb.style.background=allDone?color:done>0?color+'33':'transparent';
+  cb.textContent=allDone?'✓':done>0?'–':'';
+  const nm=hdr.querySelector('.card-name');
+  nm.className='card-name'+(allDone?' done':'');
+  const vtag=hdr.querySelector('.card-vtag');
+  if(vtag) vtag.textContent=`${done}/${keys.length} variants`;
+  // era/set counts
+  updateEraCounts(card.era);
+}
+
+function updateEraCounts(era){
+  const eraEl=document.getElementById('era-count-'+CSS.escape(era));
+  if(eraEl){
+    const eraKeys=CARDS.filter(c=>c.era===era).flatMap(c=>c.variants.map((_,i)=>`${c.id}-${i}`));
+    eraEl.textContent=eraKeys.filter(k=>checked[k]).length+'/'+eraKeys.length;
+  }
+  // update all set counts for this era
+  document.querySelectorAll('[data-era="'+era+'"]').forEach(el=>{
+    const setKey=el.dataset.setkey;
+    if(!setKey) return;
+    const [setEra,setName]=setKey.split('|||');
+    const setCards=CARDS.filter(c=>c.era===setEra&&c.set===setName);
+    const sk=setCards.flatMap(c=>c.variants.map((_,i)=>`${c.id}-${i}`));
+    el.textContent=sk.filter(k=>checked[k]).length+'/'+sk.length;
+  });
+}
+
+// ── FULL RENDER ─────────────────────────────────────────────
+function render(){
+  const filtered=getFiltered();
+  const listEl=document.getElementById('list');
+  let html='';
+
+  ERA_ORDER.forEach(era=>{
+    const cards=filtered.filter(c=>c.era===era);
+    if(!cards.length) return;
+    const meta=ERA_META[era];
+    const eraVKeys=CARDS.filter(c=>c.era===era).flatMap(c=>c.variants.map((_,i)=>`${c.id}-${i}`));
+    const eraDone=eraVKeys.filter(k=>checked[k]).length;
+    const isEraOpen=openEras[era]!==false;
+
+    // group by set
+    const sets={};
+    cards.forEach(c=>{if(!sets[c.set]) sets[c.set]=[]; sets[c.set].push(c);});
+
+    html+=`<div class="era-block" style="border:1px solid ${meta.color}33">`;
+    html+=`<button class="era-hdr" onclick="toggleEra(${JSON.stringify(era)})"
+      style="background:linear-gradient(135deg,#18181b 55%,${meta.color}18)">
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="era-title">${era}</span>
+        <span class="era-years">${meta.years}</span>
+        <span id="era-count-${CSS.escape(era)}" class="era-count"
+          style="background:${meta.color}22;color:${meta.color};border:1px solid ${meta.color}44">
+          ${eraDone}/${eraVKeys.length}
+        </span>
+      </div>
+      <span id="era-arrow-${CSS.escape(era)}" class="era-arrow${isEraOpen?'':' closed'}">▾</span>
+    </button>`;
+
+    html+=`<div id="era-body-${CSS.escape(era)}"${isEraOpen?'':' class="hidden"'}>`;
+
+    Object.entries(sets).forEach(([setName,sCards])=>{
+      const setKey=era+'|||'+setName;
+      const isSetOpen=openSets[setKey]!==false;
+      const setVKeys=sCards.flatMap(c=>c.variants.map((_,i)=>`${c.id}-${i}`));
+      const setDone=setVKeys.filter(k=>checked[k]).length;
+
+      html+=`<div class="set-block">
+        <button class="set-hdr" onclick="toggleSet(${JSON.stringify(setKey)})">
+          <div style="display:flex;align-items:center;gap:7px">
+            <span class="set-dot" style="background:${meta.color}"></span>
+            <span class="set-name">${setName}</span>
+            <span class="set-count" data-era="${era}" data-setkey="${setKey}">${setDone}/${setVKeys.length}</span>
+          </div>
+          <span id="set-arrow-${CSS.escape(setKey)}" class="set-arrow${isSetOpen?'':' closed'}">▾</span>
+        </button>
+        <div id="set-body-${CSS.escape(setKey)}"${isSetOpen?'':' class="hidden"'}>`;
+
+      sCards.forEach((card,ci)=>{
+        const keys=card.variants.map((_,i)=>`${card.id}-${i}`);
+        const done=keys.filter(k=>checked[k]).length;
+        const allDone=done===keys.length;
+        const multi=card.variants.length>1;
+        const bg=allDone?'#14141f':done>0?'#0f0f18':'transparent';
+        const cbColor=allDone?meta.color:done>0?meta.color+'99':'#3f3f46';
+        const cbBg=allDone?meta.color:done>0?meta.color+'33':'transparent';
+        const cbText=allDone?'✓':done>0?'–':'';
+
+        html+=`<div class="card-row">
+          <div id="card-hdr-${card.id}" class="card-hdr" style="background:${bg}">
+            <div class="card-checkbox" onclick="toggleCard(${card.id})"
+              style="border-color:${cbColor};background:${cbBg}">${cbText}</div>
+            <div style="flex:1;min-width:0">
+              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:5px">
+                <span class="card-name${allDone?' done':''}">${card.name}</span>
+                <span class="card-num">${card.number}</span>
+                ${multi?`<span class="card-vtag">${done}/${keys.length} variants</span>`:''}
+              </div>
+              ${card.note?`<div class="card-note">${card.note}</div>`:''}
+            </div>
+          </div>`;
+
+        if(multi){
+          card.variants.forEach((v,vi)=>{
+            const vKey=`${card.id}-${vi}`;
+            const vDone=!!checked[vKey];
+            html+=`<div id="vrow-${vKey}" class="variant-row${vDone?' done':''}" onclick="toggleVariant('${vKey}')">
+              <div class="variant-cb" style="border-color:${vDone?meta.color:'#3f3f46'};background:${vDone?meta.color:'transparent'}">${vDone?'✓':''}</div>
+              <span style="font-size:12px">${v.icon}</span>
+              <span class="variant-label${vDone?' done':''}">${v.label}</span>
+            </div>`;
+          });
+        } else {
+          const v=card.variants[0];
+          html+=`<div style="padding-left:55px;padding-bottom:7px;margin-top:-4px">
+            <span class="rarity-badge" style="background:${meta.color}18;color:${meta.color};border:1px solid ${meta.color}33">${v.icon} ${v.label}</span>
+          </div>`;
+        }
+
+        html+=`</div>`;
+      });
+
+      html+=`</div></div>`;
+    });
+
+    html+=`</div></div>`;
+  });
+
+  if(!filtered.length){
+    html=`<p style="text-align:center;color:#52525b;padding:40px 0">No cards match your search.</p>`;
+  }
+
+  html+=`<p id="footer" style="text-align:center;font-size:11px;color:#3f3f46;margin-top:20px;line-height:1.8">
+    English editions only · 57 cards · ${TOTAL} total variants<br>
+    ✨ Holo &nbsp; 🔄 Reverse Holo &nbsp; 💎 Ultra &nbsp; 🌈 Rainbow &nbsp; 🎟️ Promo &nbsp; 🔮 Master Ball
+  </p>`;
+
+  listEl.innerHTML=html;
+  updateProgress();
+
+  document.getElementById('total-variants').textContent=TOTAL;
+  document.getElementById('total-disp').textContent=TOTAL;
+}
+
+// ── INIT ────────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
